@@ -27,10 +27,14 @@ The [Checks workflow](../.github/workflows/ci.yml) discovers tests under
 unit tests cover the supported floor and clear refusal when Python is missing
 or older than 3.11.
 
-The separate [Layout workflow](../.github/workflows/layout.yml) runs
+The Checks workflow also runs the structure checker's unit tests on both
+matrix legs (`python3 -m unittest discover -s tests -p 'test_check_structure.py'
+-v`). The separate [Layout workflow](../.github/workflows/layout.yml) runs
 `python3 tools/check_repo_layout.py`, then discovers only `test_code_layout.py`
-in `tests`. Neither workflow discovers other top-level Python test files.
-To run the top-level suite locally, use `python3 -m unittest discover -s tests`.
+in `tests`. No other top-level Python test file runs in either hosted workflow.
+To run the whole top-level suite locally, use
+`python3 -m unittest discover -s tests`; it does not descend into
+`tests/security`, which the Checks workflow runs on its own.
 
 The workflow's own Scorecard check still runs if an earlier gate fails after a
 successful preflight, so that failure does not hide Scorecard diagnostics. If
