@@ -21,11 +21,20 @@ is scanned before this preflight succeeds.
 
 ## Validation
 
-The Checks workflow runs the full synthetic suite on Python 3.11 and on the
-current Ubuntu 24.04 runner's system `python3`. The preflight logs the selected
-interpreter version so the runner leg can be audited as its image changes. The
-version test covers acceptance at 3.11 and the current runner version, and
-rejection below 3.11.
+The [Checks workflow](../.github/workflows/ci.yml) discovers tests under
+`tests/security` on Python 3.11 and on the Ubuntu 24.04 runner's system
+`python3`. Preflight logs the interpreter version on both legs. The runtime
+unit tests cover the supported floor and clear refusal when Python is missing
+or older than 3.11.
+
+The Checks workflow also runs the structure checker's unit tests on both
+matrix legs (`python3 -m unittest discover -s tests -p 'test_check_structure.py'
+-v`). The separate [Layout workflow](../.github/workflows/layout.yml) runs
+`python3 tools/check_repo_layout.py`, then discovers only `test_code_layout.py`
+in `tests`. No other top-level Python test file runs in either hosted workflow.
+To run the whole top-level suite locally, use
+`python3 -m unittest discover -s tests`; it does not descend into
+`tests/security`, which the Checks workflow runs on its own.
 
 The workflow's own Scorecard check still runs if an earlier gate fails after a
 successful preflight, so that failure does not hide Scorecard diagnostics. If
